@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GulfJob AI - Free CV & Interview Builder</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, sans-serif; }
         body { background-color: #f3f4f6; color: #1f2937; line-height: 1.6; }
         header { background: linear-gradient(135deg, #065f46, #047857); color: white; padding: 28px 16px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         header h1 { font-size: 26px; font-weight: 800; color: #fbbf24; margin-bottom: 6px; }
@@ -15,21 +15,27 @@
         .card h2 { font-size: 18px; color: #064e3b; margin-bottom: 16px; border-bottom: 2px solid #ecfdf5; padding-bottom: 8px; }
         .form-group { margin-bottom: 15px; }
         label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
-        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff; outline: none; }
+        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff; color: #1f2937; outline: none; }
         input:focus, textarea:focus, select:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15); }
-        .btn-generate { width: 100%; background: #047857; color: white; border: none; padding: 14px; font-size: 16px; font-weight: 700; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 6px rgba(4, 120, 87, 0.25); }
+        .btn-generate { width: 100%; background: #047857; color: white; border: none; padding: 14px; font-size: 16px; font-weight: 700; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 6px rgba(4, 120, 87, 0.25); transition: 0.2s; }
+        .btn-generate:hover { background: #065f46; }
+        .btn-generate:disabled { background: #9ca3af; cursor: not-allowed; }
+        .loading { display: none; text-align: center; padding: 24px; color: #065f46; font-weight: 600; }
+        .spinner { width: 34px; height: 34px; border: 4px solid #d1fae5; border-top: 4px solid #047857; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         .results { display: none; }
         .result-card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); border-left: 5px solid #059669; }
         .result-card.amber { border-left-color: #f59e0b; }
         .result-card.blue { border-left-color: #2563eb; }
-        .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
         .result-header h3 { font-size: 16px; font-weight: 700; color: #111827; }
-        .btn-copy { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
-        .output-text { font-size: 14px; color: #374151; white-space: pre-line; line-height: 1.65; }
-        .upsell { background: linear-gradient(135deg, #064e3b, #065f46); color: white; border-radius: 14px; padding: 24px; text-align: center; margin-top: 24px; }
+        .btn-copy { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .output-text { font-size: 14px; color: #374151; white-space: pre-wrap; line-height: 1.65; unicode-bidi: plaintext; }
+        .error-box { display: none; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+        .upsell { background: linear-gradient(135deg, #064e3b, #065f46); color: white; border-radius: 14px; padding: 24px; text-align: center; margin-top: 24px; box-shadow: 0 6px 15px rgba(6, 78, 59, 0.2); }
         .upsell h3 { color: #fbbf24; font-size: 19px; margin-bottom: 8px; }
         .upsell p { font-size: 14px; color: #d1fae5; margin-bottom: 16px; }
-        .btn-whatsapp { display: inline-block; background: #22c55e; color: white; text-decoration: none; font-weight: 700; padding: 12px 26px; border-radius: 50px; font-size: 15px; }
+        .btn-whatsapp { display: inline-block; background: #22c55e; color: white; text-decoration: none; font-weight: 700; padding: 12px 26px; border-radius: 50px; font-size: 15px; box-shadow: 0 4px 10px rgba(34, 197, 94, 0.35); }
     </style>
 </head>
 <body>
@@ -42,57 +48,64 @@
     <div class="container">
         <div class="card">
             <h2>Apni Details Dalein (Enter Your Details)</h2>
-            
+
             <div class="form-group">
-                <label>Full Name (Apna Naam)</label>
+                <label for="fullName">Full Name (Apna Naam)</label>
                 <input type="text" id="fullName" placeholder="e.g. Muhammad Usman">
             </div>
 
             <div class="form-group">
-                <label>Target Job Title (Kis job ke liye apply karna hai?)</label>
-                <input type="text" id="jobTitle" placeholder="e.g. Document Controller, Sales Executive, Driver, Accountant">
+                <label for="jobTitle">Target Job Title (Kis job ke liye apply karna hai?)</label>
+                <input type="text" id="jobTitle" placeholder="e.g. Sales Executive, Heavy Driver, Accountant, Engineer">
             </div>
 
             <div class="form-group">
-                <label>Experience & Key Skills (Tajurba aur Hunar)</label>
-                <textarea id="skills" rows="3" placeholder="e.g. 5 years experience in Saudi Arabia, MS Office, Aconex, Arabic & English speaking"></textarea>
+                <label for="skills">Experience & Key Skills (Tajurba aur Hunar)</label>
+                <textarea id="skills" rows="3" placeholder="e.g. 3 years experience in Riyadh sales, valid Saudi driving license, MS Excel, Arabic & English speaking"></textarea>
             </div>
 
             <div class="form-group">
-                <label>Output Language (Zaban Chunein)</label>
+                <label for="language">Output Language (Zaban Chunein)</label>
                 <select id="language">
                     <option value="English">English Only</option>
                     <option value="Arabic">Arabic Only (العربية)</option>
-                    <option value="Both">Both (English + Arabic)</option>
+                    <option value="Both English and Arabic">Both (English + Arabic)</option>
                 </select>
             </div>
 
-            <button type="button" onclick="generateKit()" class="btn-generate">
+            <button type="button" onclick="generateKit()" id="genBtn" class="btn-generate">
                 ✨ Generate My Gulf CV & Interview Kit
             </button>
+        </div>
+
+        <div id="errorBox" class="error-box"></div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>AI aapki CV aur Interview questions tayyar kar raha hai...</p>
         </div>
 
         <div id="results" class="results">
             <div class="result-card">
                 <div class="result-header">
-                    <h3>1. ATS-Friendly CV Profile & Key Points</h3>
-                    <button type="button" onclick="copyText('cvOutput')" class="btn-copy">Copy</button>
+                    <h3>1. Professional CV Summary & Points</h3>
+                    <button type="button" onclick="copyText('cvOutput', this)" class="btn-copy">Copy</button>
                 </div>
                 <div id="cvOutput" class="output-text"></div>
             </div>
 
             <div class="result-card amber">
                 <div class="result-header">
-                    <h3>2. Ready-to-Send HR WhatsApp / Email</h3>
-                    <button type="button" onclick="copyText('hrOutput')" class="btn-copy">Copy</button>
+                    <h3>2. WhatsApp / Email Message for HR</h3>
+                    <button type="button" onclick="copyText('hrOutput', this)" class="btn-copy">Copy</button>
                 </div>
                 <div id="hrOutput" class="output-text"></div>
             </div>
 
             <div class="result-card blue">
                 <div class="result-header">
-                    <h3>3. Top 5 Gulf Interview Questions & Answers</h3>
-                    <button type="button" onclick="copyText('interviewOutput')" class="btn-copy">Copy</button>
+                    <h3>3. Top 5 Interview Questions & Answers</h3>
+                    <button type="button" onclick="copyText('interviewOutput', this)" class="btn-copy">Copy</button>
                 </div>
                 <div id="interviewOutput" class="output-text"></div>
             </div>
@@ -101,37 +114,94 @@
         <div class="upsell">
             <h3>VIP Designed PDF CV Chahiye?</h3>
             <p>Hum aapki CV ko modern Gulf design mein tayyar karke PDF mein bhejenge.</p>
-            <a href="https://whatsapp.com." target="_blank" class="btn-whatsapp">
+            <a href="https://wa.me/966XXXXXXXXX" target="_blank" rel="noopener" class="btn-whatsapp">
                 💬 WhatsApp Par Rabta Karein
             </a>
         </div>
     </div>
 
     <script>
-        function generateKit() {
+        const WORKER_URL = "https://gulfjob-api.usman-shah19665.workers.dev";
+
+        function showError(msg) {
+            const box = document.getElementById('errorBox');
+            box.innerText = msg;
+            box.style.display = 'block';
+        }
+
+        async function generateKit() {
             const name = document.getElementById('fullName').value.trim();
             const job = document.getElementById('jobTitle').value.trim();
             const skills = document.getElementById('skills').value.trim();
             const lang = document.getElementById('language').value;
+
+            document.getElementById('errorBox').style.display = 'none';
 
             if (!name || !job || !skills) {
                 alert("Please fill in your Name, Job Title, and Skills!");
                 return;
             }
 
-            let cvText = "";
-            let hrText = "";
-            let intText = "";
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('genBtn').disabled = true;
 
-            if (lang === "Arabic") {
-                cvText = "الاسم: " + name + "\nالمسمى الوظيفي المستهدف: " + job + "\n\nالملخص المهني:\nمرشح محترف ومجتهد في مجال " + job + " مع خبرة عملية ومهارات قوية تشمل: " + skills + ". ملتزم بتحقيق أعلى معايير الجودة والإنتاجية في بيئة العمل الخليجية.\n\nأبرز المهارات والخبرات:\n• خبرة مثبتة في مجال " + job + " وإدارة المهام اليومية بكفاءة عالية.\n• إتقان المهارات الأساسية: " + skills + ".\n• القدرة على العمل ضمن فريق متعدد الثقافات تحت الضغط.\n• الالتزام الكامل بأنظمة العمل ومعايير السلامة والجودة.";
-                
-                hrText = "السلام عليكم ورحمة الله وبركاته،\n\nتحية طيبة وبعد،\nأنا " + name + "، أتقدم بطلبي للانضمام إلى فريقكم الموقر في وظيفة (" + job + "). لدي خبرة ومهارات متميزة تشمل: " + skills + ".\n\nمرفق لكم سيرتي الذاتية، وأسعد بفرصة إجراء مقابلة شخصية لمناقشة كيف يمكنني المساهمة في نجاح شركتكم.\n\nوتفضلوا بقبول فائق الاحترام،\n" + name;
-                
-                intText = "1. حدثنا عن نفسك وخبرتك في مجال " + job + "؟\nالإجابة: أنا " + name + "، لدي خبرة عملية في " + job + " وأمتلك مهارات قوية في " + skills + "، وأسعى لتقديم أفضل أداء لشركتكم.\n\n2. لماذا ترغب في العمل في الخليج / شركتنا؟\nالإجابة: السوق الخليجي يتميز بالتطور والمشاريع الكبرى، وأرغب في توظيف خبرتي للمساهمة في نمو الشركة.\n\n3. كيف تتعامل مع ضغط العمل والمواعيد النهائية؟\nالإجابة: أقوم بترتيب الأولويات وتنظيم المهام بدقة لضمان إنجاز العمل في الوقت المحدد دون أخطاء.\n\n4. ما هي أبرز نقاط قوتك؟\nالإجابة: الالتزام، سرعة التعلم، والخبرة العملية في " + skills + ".\n\n5. هل أنت مستعد للانضمام فوراً؟\nالإجابة: نعم، أنا جاهز للانضمام والبدء في العمل فوراً.";
-            } else {
-                cvText = "NAME: " + name.toUpperCase() + "\nTARGET ROLE: " + job.toUpperCase() + "\n\nPROFESSIONAL SUMMARY:\nResults-driven and dedicated " + job + " with proven hands-on experience and strong expertise in " + skills + ". Seeking to contribute operational excellence and reliability to a reputable organization in the Gulf region.\n\nKEY HIGHLIGHTS & COMPETENCIES:\n• Proven track record as a " + job + " delivering accurate and timely results.\n• Core Competencies: " + skills + ".\n• Strong adaptability to fast-paced, multicultural Gulf work environments.\n• Committed to company standards, safety protocols, and continuous improvement.";
+            try {
+                const response = await fetch(WORKER_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, job, skills, lang })
+                });
 
-                hrText = "Subject: Application for the Position of " + job + " - " + name + "\n\nDear Hiring Manager,\n\nI hope you are doing well. I am writing to express my strong interest in the " + job + " position at your esteemed company. With hands-on experience and skills in " + skills + ", I am confident in my ability to add immediate value to your team.\n\nPlease find my CV attached for your review. I am available for an interview at your convenience.\n\nBest regards,\n" + name;
+                const data = await response.json();
 
-            
+                if (data.error) {
+                    showError("Error: " + data.error.message);
+                    return;
+                }
+
+                const fullText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!fullText) {
+                    showError("AI se jawab nahi aaya. Dobara koshish karein.");
+                    return;
+                }
+
+                const parts = fullText.split("|||").map(p => p.trim());
+
+                document.getElementById('cvOutput').innerText = parts[0] || fullText;
+                document.getElementById('hrOutput').innerText = parts[1] || "Upar CV section dekhein.";
+                document.getElementById('interviewOutput').innerText = parts[2] || "Dobara generate karein.";
+
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+            } catch (err) {
+                showError("Network error: internet check karein aur dobara koshish karein.");
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('genBtn').disabled = false;
+            }
+        }
+
+        async function copyText(id, btn) {
+            const text = document.getElementById(id).innerText;
+            let ok = false;
+            try {
+                await navigator.clipboard.writeText(text);
+                ok = true;
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { ok = document.execCommand('copy'); } catch (e2) {}
+                document.body.removeChild(ta);
+            }
+            const old = btn.innerText;
+            btn.innerText = ok ? "Copied ✓" : "Failed";
+            setTimeout(() => { btn.innerText = old; }, 1500);
+        }
+    </script>
+</body>
+</html>
