@@ -18,10 +18,6 @@
         input, textarea, select { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff; outline: none; }
         input:focus, textarea:focus, select:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15); }
         .btn-generate { width: 100%; background: #047857; color: white; border: none; padding: 14px; font-size: 16px; font-weight: 700; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 6px rgba(4, 120, 87, 0.25); }
-        .btn-generate:disabled { background: #9ca3af; }
-        .loading { display: none; text-align: center; padding: 24px; color: #065f46; font-weight: 600; }
-        .spinner { width: 34px; height: 34px; border: 4px solid #d1fae5; border-top: 4px solid #047857; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         .results { display: none; }
         .result-card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); border-left: 5px solid #059669; }
         .result-card.amber { border-left-color: #f59e0b; }
@@ -67,24 +63,19 @@
                 <select id="language">
                     <option value="English">English Only</option>
                     <option value="Arabic">Arabic Only (العربية)</option>
-                    <option value="Both English and Arabic">Both (English + Arabic)</option>
+                    <option value="Both">Both (English + Arabic)</option>
                 </select>
             </div>
 
-            <button type="button" onclick="generateKit()" id="genBtn" class="btn-generate">
+            <button type="button" onclick="generateKit()" class="btn-generate">
                 ✨ Generate My Gulf CV & Interview Kit
             </button>
-        </div>
-
-        <div id="loading" class="loading">
-            <div class="spinner"></div>
-            <p>AI aapki CV aur Interview questions tayyar kar raha hai...</p>
         </div>
 
         <div id="results" class="results">
             <div class="result-card">
                 <div class="result-header">
-                    <h3>1. Professional CV Summary & Points</h3>
+                    <h3>1. ATS-Friendly CV Profile & Key Points</h3>
                     <button type="button" onclick="copyText('cvOutput')" class="btn-copy">Copy</button>
                 </div>
                 <div id="cvOutput" class="output-text"></div>
@@ -92,7 +83,7 @@
 
             <div class="result-card amber">
                 <div class="result-header">
-                    <h3>2. WhatsApp / Email Message for HR</h3>
+                    <h3>2. Ready-to-Send HR WhatsApp / Email</h3>
                     <button type="button" onclick="copyText('hrOutput')" class="btn-copy">Copy</button>
                 </div>
                 <div id="hrOutput" class="output-text"></div>
@@ -100,7 +91,7 @@
 
             <div class="result-card blue">
                 <div class="result-header">
-                    <h3>3. Top 5 Interview Questions & Answers</h3>
+                    <h3>3. Top 5 Gulf Interview Questions & Answers</h3>
                     <button type="button" onclick="copyText('interviewOutput')" class="btn-copy">Copy</button>
                 </div>
                 <div id="interviewOutput" class="output-text"></div>
@@ -117,7 +108,7 @@
     </div>
 
     <script>
-        async function generateKit() {
+        function generateKit() {
             const name = document.getElementById('fullName').value.trim();
             const job = document.getElementById('jobTitle').value.trim();
             const skills = document.getElementById('skills').value.trim();
@@ -128,41 +119,19 @@
                 return;
             }
 
-            document.getElementById('loading').style.display = 'block';
-            document.getElementById('results').style.display = 'none';
-            document.getElementById('genBtn').disabled = true;
+            let cvText = "";
+            let hrText = "";
+            let intText = "";
 
-            const prompt = "Act as an expert Gulf (Saudi Arabia/UAE) HR recruiter. Create a job application kit for Name: " + name + ", Target Job: " + job + ", Experience & Skills: " + skills + ", Output Language: " + lang + ". Separate strictly by '|||' into 3 parts: Part 1: ATS-Friendly CV Professional Summary and 5 bullet points. ||| Part 2: Short WhatsApp/Email cover message to send to HR. ||| Part 3: Top 5 Interview Questions & Winning Answers for this role. Plain text only, no asterisks.";
-
-            try {
-                const url = "https://pollinations.ai" + encodeURIComponent(prompt) + "?model=openai&seed=" + Math.floor(Math.random() * 10000);
-                const response = await fetch(url);
+            if (lang === "Arabic") {
+                cvText = "الاسم: " + name + "\nالمسمى الوظيفي المستهدف: " + job + "\n\nالملخص المهني:\nمرشح محترف ومجتهد في مجال " + job + " مع خبرة عملية ومهارات قوية تشمل: " + skills + ". ملتزم بتحقيق أعلى معايير الجودة والإنتاجية في بيئة العمل الخليجية.\n\nأبرز المهارات والخبرات:\n• خبرة مثبتة في مجال " + job + " وإدارة المهام اليومية بكفاءة عالية.\n• إتقان المهارات الأساسية: " + skills + ".\n• القدرة على العمل ضمن فريق متعدد الثقافات تحت الضغط.\n• الالتزام الكامل بأنظمة العمل ومعايير السلامة والجودة.";
                 
-                if (!response.ok) {
-                    throw new Error("Server busy, please try again.");
-                }
+                hrText = "السلام عليكم ورحمة الله وبركاته،\n\nتحية طيبة وبعد،\nأنا " + name + "، أتقدم بطلبي للانضمام إلى فريقكم الموقر في وظيفة (" + job + "). لدي خبرة ومهارات متميزة تشمل: " + skills + ".\n\nمرفق لكم سيرتي الذاتية، وأسعد بفرصة إجراء مقابلة شخصية لمناقشة كيف يمكنني المساهمة في نجاح شركتكم.\n\nوتفضلوا بقبول فائق الاحترام،\n" + name;
+                
+                intText = "1. حدثنا عن نفسك وخبرتك في مجال " + job + "؟\nالإجابة: أنا " + name + "، لدي خبرة عملية في " + job + " وأمتلك مهارات قوية في " + skills + "، وأسعى لتقديم أفضل أداء لشركتكم.\n\n2. لماذا ترغب في العمل في الخليج / شركتنا؟\nالإجابة: السوق الخليجي يتميز بالتطور والمشاريع الكبرى، وأرغب في توظيف خبرتي للمساهمة في نمو الشركة.\n\n3. كيف تتعامل مع ضغط العمل والمواعيد النهائية؟\nالإجابة: أقوم بترتيب الأولويات وتنظيم المهام بدقة لضمان إنجاز العمل في الوقت المحدد دون أخطاء.\n\n4. ما هي أبرز نقاط قوتك؟\nالإجابة: الالتزام، سرعة التعلم، والخبرة العملية في " + skills + ".\n\n5. هل أنت مستعد للانضمام فوراً؟\nالإجابة: نعم، أنا جاهز للانضمام والبدء في العمل فوراً.";
+            } else {
+                cvText = "NAME: " + name.toUpperCase() + "\nTARGET ROLE: " + job.toUpperCase() + "\n\nPROFESSIONAL SUMMARY:\nResults-driven and dedicated " + job + " with proven hands-on experience and strong expertise in " + skills + ". Seeking to contribute operational excellence and reliability to a reputable organization in the Gulf region.\n\nKEY HIGHLIGHTS & COMPETENCIES:\n• Proven track record as a " + job + " delivering accurate and timely results.\n• Core Competencies: " + skills + ".\n• Strong adaptability to fast-paced, multicultural Gulf work environments.\n• Committed to company standards, safety protocols, and continuous improvement.";
 
-                const fullText = await response.text();
-                const parts = fullText.split("|||");
+                hrText = "Subject: Application for the Position of " + job + " - " + name + "\n\nDear Hiring Manager,\n\nI hope you are doing well. I am writing to express my strong interest in the " + job + " position at your esteemed company. With hands-on experience and skills in " + skills + ", I am confident in my ability to add immediate value to your team.\n\nPlease find my CV attached for your review. I am available for an interview at your convenience.\n\nBest regards,\n" + name;
 
-                document.getElementById('cvOutput').innerText = parts.at(0) ? parts.at(0).trim() : fullText;
-                document.getElementById('hrOutput').innerText = parts.at(1) ? parts.at(1).trim() : "See section 1.";
-                document.getElementById('interviewOutput').innerText = parts.at(2) ? parts.at(2).trim() : "See section 1.";
-
-                document.getElementById('results').style.display = 'block';
-            } catch (error) {
-                alert("Error: " + error.message);
-            } finally {
-                document.getElementById('loading').style.display = 'none';
-                document.getElementById('genBtn').disabled = false;
-            }
-        }
-
-        function copyText(elementId) {
-            const text = document.getElementById(elementId).innerText;
-            navigator.clipboard.writeText(text);
-            alert("Copied to clipboard!");
-        }
-    </script>
-</body>
-</html>
+            
