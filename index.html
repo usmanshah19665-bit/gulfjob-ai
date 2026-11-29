@@ -72,7 +72,7 @@
                 </select>
             </div>
 
-            <button onclick="generateKit()" id="genBtn" class="btn-generate">
+            <button type="button" onclick="generateKit()" id="genBtn" class="btn-generate">
                 ✨ Generate My Gulf CV & Interview Kit
             </button>
         </div>
@@ -86,7 +86,7 @@
             <div class="result-card">
                 <div class="result-header">
                     <h3>1. Professional CV Summary & Points</h3>
-                    <button onclick="copyText('cvOutput')" class="btn-copy">Copy</button>
+                    <button type="button" onclick="copyText('cvOutput')" class="btn-copy">Copy</button>
                 </div>
                 <div id="cvOutput" class="output-text"></div>
             </div>
@@ -94,7 +94,7 @@
             <div class="result-card amber">
                 <div class="result-header">
                     <h3>2. WhatsApp / Email Message for HR</h3>
-                    <button onclick="copyText('hrOutput')" class="btn-copy">Copy</button>
+                    <button type="button" onclick="copyText('hrOutput')" class="btn-copy">Copy</button>
                 </div>
                 <div id="hrOutput" class="output-text"></div>
             </div>
@@ -102,7 +102,7 @@
             <div class="result-card blue">
                 <div class="result-header">
                     <h3>3. Top 5 Interview Questions & Answers</h3>
-                    <button onclick="copyText('interviewOutput')" class="btn-copy">Copy</button>
+                    <button type="button" onclick="copyText('interviewOutput')" class="btn-copy">Copy</button>
                 </div>
                 <div id="interviewOutput" class="output-text"></div>
             </div>
@@ -132,8 +132,8 @@
                 return;
             }
 
-            if (API_KEY === "AQ.Ab8RN6KkqFv__yRpaHclxdtp_WZ-VJlodhXGvbi6HgDHa9OwsQ") {
-                alert("Admin: Please add your Gemini API Key in the code.");
+            if (API_KEY === "AQ.Ab8RN6KkqFv__yRpaHclxdtp_WZ-VJlodhXGvbi6HgDHa9OwsQ" || !API_KEY) {
+                alert("Please add your Gemini API Key in the code.");
                 return;
             }
 
@@ -157,22 +157,23 @@
             Do not use markdown bolding symbols like **, keep it clean.`;
 
             try {
-                const response = await fetch(`https://googleapis.com{API_KEY}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                const response = await fetch("https://googleapis.com" + API_KEY, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         contents: [{ parts: [{ text: prompt }] }]
                     })
                 });
 
                 const data = await response.json();
-                if (!data.candidates || !data.candidates) {
-                    throw new Error("API Error");
+                
+                if (data.error) {
+                    alert("API Error: " + data.error.message);
+                    return;
                 }
-                const fullText = data.candidates.content.parts.text;
+
+                const fullText = data.candidates[0].content.parts[0].text;
                 const parts = fullText.split("|||");
 
-                document.getElementById('cvOutput').innerText = parts ? parts.trim() : fullText;
-                document.getElementById('hrOutput').innerText = parts ? parts.trim() : "Generated above.";
-                document.getElementById('interviewOutput').innerText = parts ? parts.trim() : "Generated above.";
-
+                document.getElementById('cvOutput').innerText = parts[0] ? parts[0].trim() : fullText;
+                document.getElementById('hrOutput').innerText = parts[1] ? parts[1].trim() : "Generated above.";
