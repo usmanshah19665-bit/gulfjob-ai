@@ -4,123 +4,141 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GulfJob AI - Free CV & Interview Builder</title>
-    <script src="https://tailwindcss.com"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #f3f4f6; color: #1f2937; line-height: 1.6; }
+        header { background: linear-gradient(135deg, #065f46, #047857); color: white; padding: 28px 16px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        header h1 { font-size: 26px; font-weight: 800; color: #fbbf24; margin-bottom: 6px; }
+        header p { font-size: 14px; color: #d1fae5; }
+        .container { max-width: 650px; margin: 20px auto; padding: 0 16px; }
+        .card { background: white; border-radius: 14px; padding: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 20px; border: 1px solid #e5e7eb; }
+        .card h2 { font-size: 18px; color: #064e3b; margin-bottom: 16px; border-bottom: 2px solid #ecfdf5; padding-bottom: 8px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff; outline: none; }
+        input:focus, textarea:focus, select:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15); }
+        .btn-generate { width: 100%; background: #047857; color: white; border: none; padding: 14px; font-size: 16px; font-weight: 700; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 6px rgba(4, 120, 87, 0.25); transition: 0.2s; }
+        .btn-generate:hover { background: #065f46; }
+        .btn-generate:disabled { background: #9ca3af; cursor: not-allowed; }
+        .loading { display: none; text-align: center; padding: 24px; color: #065f46; font-weight: 600; }
+        .spinner { width: 34px; height: 34px; border: 4px solid #d1fae5; border-top: 4px solid #047857; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .results { display: none; }
+        .result-card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); border-left: 5px solid #059669; }
+        .result-card.amber { border-left-color: #f59e0b; }
+        .result-card.blue { border-left-color: #2563eb; }
+        .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .result-header h3 { font-size: 16px; font-weight: 700; color: #111827; }
+        .btn-copy { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .output-text { font-size: 14px; color: #374151; white-space: pre-line; line-height: 1.65; }
+        .upsell { background: linear-gradient(135deg, #064e3b, #065f46); color: white; border-radius: 14px; padding: 24px; text-align: center; margin-top: 24px; box-shadow: 0 6px 15px rgba(6, 78, 59, 0.2); }
+        .upsell h3 { color: #fbbf24; font-size: 19px; margin-bottom: 8px; }
+        .upsell p { font-size: 14px; color: #d1fae5; margin-bottom: 16px; }
+        .btn-whatsapp { display: inline-block; background: #22c55e; color: white; text-decoration: none; font-weight: 700; padding: 12px 26px; border-radius: 50px; font-size: 15px; box-shadow: 0 4px 10px rgba(34, 197, 94, 0.35); }
+    </style>
 </head>
-<body class="bg-gray-50 text-gray-800 font-sans">
+<body>
 
-    <!-- Header -->
-    <header class="bg-emerald-800 text-white py-6 px-4 shadow-md text-center">
-        <h1 class="text-2xl md:text-3xl font-bold text-amber-400">GulfJob AI 🇸🇦🇦🇪</h1>
-        <p class="text-sm md:text-base mt-1 text-emerald-100">Free ATS-Friendly CV, HR Message & Interview Prep for Gulf Jobs</p>
+    <header>
+        <h1>GulfJob AI 🇸🇦🇦🇪</h1>
+        <p>Free ATS-Friendly CV, HR Message & Interview Prep for Gulf Jobs</p>
     </header>
 
-    <!-- Main Container -->
-    <main class="max-w-3xl mx-auto p-4 md:p-6 mt-4">
-        
-        <!-- Input Form -->
-        <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
-            <h2 class="text-lg font-semibold text-emerald-900 mb-4">Apni Details Dalein (Enter Your Details)</h2>
+    <div class="container">
+        <div class="card">
+            <h2>Apni Details Dalein (Enter Your Details)</h2>
             
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Google Gemini API Key (Free from ://google.com)</label>
-                    <input type="password" id="apiKeyInput" placeholder="Paste your free Gemini API Key here..." class="mt-1 w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none bg-amber-50">
-                </div>
+            <div class="form-group">
+                <label>Full Name (Apna Naam)</label>
+                <input type="text" id="fullName" placeholder="e.g. Muhammad Usman">
+            </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Full Name</label>
-                    <input type="text" id="fullName" placeholder="e.g. Muhammad Ahmed" class="mt-1 w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none">
-                </div>
+            <div class="form-group">
+                <label>Target Job Title (Kis job ke liye apply karna hai?)</label>
+                <input type="text" id="jobTitle" placeholder="e.g. Sales Executive, Heavy Driver, Accountant, Engineer">
+            </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Target Job Title (Kis job ke liye apply karna hai?)</label>
-                    <input type="text" id="jobTitle" placeholder="e.g. Sales Executive, Heavy Driver, Accountant, Civil Engineer" class="mt-1 w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none">
-                </div>
+            <div class="form-group">
+                <label>Experience & Key Skills (Tajurba aur Hunar)</label>
+                <textarea id="skills" rows="3" placeholder="e.g. 3 years experience in Riyadh sales, valid Saudi driving license, MS Excel, Arabic & English speaking"></textarea>
+            </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Experience & Key Skills</label>
-                    <textarea id="skills" rows="3" placeholder="e.g. 3 years experience in retail sales in Riyadh, valid Saudi driving license, MS Excel, Arabic & English speaking" class="mt-1 w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none"></textarea>
-                </div>
+            <div class="form-group">
+                <label>Output Language (Zaban Chunein)</label>
+                <select id="language">
+                    <option value="English">English Only</option>
+                    <option value="Arabic">Arabic Only (العربية)</option>
+                    <option value="Both English and Arabic">Both (English + Arabic)</option>
+                </select>
+            </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Output Language</label>
-                    <select id="language" class="mt-1 w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none bg-white">
-                        <option value="English">English Only</option>
-                        <option value="Arabic">Arabic Only (العربية)</option>
-                        <option value="Both English and Arabic">Both (English + Arabic)</option>
-                    </select>
-                </div>
+            <button onclick="generateKit()" id="genBtn" class="btn-generate">
+                ✨ Generate My Gulf CV & Interview Kit
+            </button>
+        </div>
 
-                <button onclick="generateKit()" id="genBtn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 px-4 rounded-lg shadow transition duration-200">
-                    ✨ Generate My Gulf CV & Interview Kit
-                </button>
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>AI aapki CV aur Interview questions tayyar kar raha hai...</p>
+        </div>
+
+        <div id="results" class="results">
+            <div class="result-card">
+                <div class="result-header">
+                    <h3>1. Professional CV Summary & Points</h3>
+                    <button onclick="copyText('cvOutput')" class="btn-copy">Copy</button>
+                </div>
+                <div id="cvOutput" class="output-text"></div>
+            </div>
+
+            <div class="result-card amber">
+                <div class="result-header">
+                    <h3>2. WhatsApp / Email Message for HR</h3>
+                    <button onclick="copyText('hrOutput')" class="btn-copy">Copy</button>
+                </div>
+                <div id="hrOutput" class="output-text"></div>
+            </div>
+
+            <div class="result-card blue">
+                <div class="result-header">
+                    <h3>3. Top 5 Interview Questions & Answers</h3>
+                    <button onclick="copyText('interviewOutput')" class="btn-copy">Copy</button>
+                </div>
+                <div id="interviewOutput" class="output-text"></div>
             </div>
         </div>
 
-        <!-- Loading Spinner -->
-        <div id="loading" class="hidden text-center my-8">
-            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-emerald-700 border-t-transparent"></div>
-            <p class="mt-2 text-emerald-800 font-medium">AI aapki CV aur Interview questions tayyar kar raha hai...</p>
-        </div>
-
-        <!-- Results Section -->
-        <div id="results" class="hidden space-y-6 mt-8">
-            <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-emerald-600">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-lg font-bold text-emerald-900">1. Professional CV Summary & Points</h3>
-                    <button onclick="copyText('cvOutput')" class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded hover:bg-emerald-200 font-semibold">Copy</button>
-                </div>
-                <div id="cvOutput" class="text-sm text-gray-700 whitespace-pre-line leading-relaxed"></div>
-            </div>
-
-            <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-amber-500">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-lg font-bold text-amber-800">2. WhatsApp / Email Message for HR</h3>
-                    <button onclick="copyText('hrOutput')" class="text-xs bg-amber-100 text-amber-800 px-3 py-1 rounded hover:bg-amber-200 font-semibold">Copy</button>
-                </div>
-                <div id="hrOutput" class="text-sm text-gray-700 whitespace-pre-line leading-relaxed"></div>
-            </div>
-
-            <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-600">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-lg font-bold text-blue-900">3. Top 5 Interview Questions & Answers</h3>
-                    <button onclick="copyText('interviewOutput')" class="text-xs bg-blue-100 text-blue-800 px-3 py-1 rounded hover:bg-blue-200 font-semibold">Copy</button>
-                </div>
-                <div id="interviewOutput" class="text-sm text-gray-700 whitespace-pre-line leading-relaxed"></div>
-            </div>
-        </div>
-
-        <!-- WhatsApp Upsell Banner -->
-        <div class="mt-8 bg-gradient-to-r from-emerald-900 to-emerald-700 rounded-xl p-6 text-white text-center shadow-lg">
-            <h3 class="text-lg font-bold text-amber-300">VIP Designed PDF CV Chahiye?</h3>
-            <p class="text-sm text-emerald-100 mt-1">Hum aapki CV ko modern Gulf design mein tayyar karke PDF mein bhejenge.</p>
-            <a href="https://wa.me." target="_blank" class="inline-block mt-4 bg-green-500 hover:bg-green-600 text-white font-bold py-2.5 px-6 rounded-full shadow transition">
+        <div class="upsell">
+            <h3>VIP Designed PDF CV Chahiye?</h3>
+            <p>Hum aapki CV ko modern Gulf design mein tayyar karke PDF mein bhejenge.</p>
+            <a href="https://wa.me." target="_blank" class="btn-whatsapp">
                 💬 WhatsApp Par Rabta Karein
             </a>
         </div>
-
-    </main>
+    </div>
 
     <script>
+        // APNI GEMINI API KEY YAHAN PASTE KAREIN
+        const API_KEY = "APNI_GEMINI_API_KEY_YAHAN_PASTE_KAREIN";
+
         async function generateKit() {
-            const apiKey = document.getElementById('apiKeyInput').value.trim();
             const name = document.getElementById('fullName').value.trim();
             const job = document.getElementById('jobTitle').value.trim();
             const skills = document.getElementById('skills').value.trim();
             const lang = document.getElementById('language').value;
-
-            if (!apiKey) {
-                alert("Please paste your free Google Gemini API Key first!");
-                return;
-            }
 
             if (!name || !job || !skills) {
                 alert("Please fill in your Name, Job Title, and Skills!");
                 return;
             }
 
-            document.getElementById('loading').classList.remove('hidden');
-            document.getElementById('results').classList.add('hidden');
+            if (API_KEY === "AQ.Ab8RN6KkqFv__yRpaHclxdtp_WZ-VJlodhXGvbi6HgDHa9OwsQ") {
+                alert("Admin: Please add your Gemini API Key in the code.");
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
             document.getElementById('genBtn').disabled = true;
 
             const prompt = `Act as an expert Gulf (Saudi Arabia/UAE) HR recruiter and career coach. 
@@ -136,10 +154,10 @@
             Part 2: A short, polite, and professional WhatsApp/Email cover message to send directly to a Gulf HR manager.
             |||
             Part 3: Top 5 most likely interview questions for this exact role in the Gulf, with short winning answers.
-            Do not use markdown bolding symbols like ** if possible, keep it clean.`;
+            Do not use markdown bolding symbols like **, keep it clean.`;
 
             try {
-                const response = await fetch(`https://googleapis.com{apiKey}`, {
+                const response = await fetch(`https://googleapis.com{API_KEY}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -148,28 +166,13 @@
                 });
 
                 const data = await response.json();
-                if (!data.candidates || !data.candidates[0]) {
-                    throw new Error("Invalid API Key or Quota Exceeded");
+                if (!data.candidates || !data.candidates) {
+                    throw new Error("API Error");
                 }
-                const fullText = data.candidates[0].content.parts[0].text;
+                const fullText = data.candidates.content.parts.text;
                 const parts = fullText.split("|||");
 
-                document.getElementById('cvOutput').innerText = parts[0] ? parts[0].trim() : fullText;
-                document.getElementById('hrOutput').innerText = parts[1] ? parts[1].trim() : "Generated in section 1.";
-                document.getElementById('interviewOutput').innerText = parts[2] ? parts[2].trim() : "Generated in section 1.";
+                document.getElementById('cvOutput').innerText = parts ? parts.trim() : fullText;
+                document.getElementById('hrOutput').innerText = parts ? parts.trim() : "Generated above.";
+                document.getElementById('interviewOutput').innerText = parts ? parts.trim() : "Generated above.";
 
-                document.getElementById('results').classList.remove('hidden');
-            } catch (error) {
-                alert("Error: Please check your Gemini API key and try again.");
-                console.error(error);
-            } finally {
-                document.getElementById('loading').classList.add('hidden');
-                document.getElementById('genBtn').disabled = false;
-            }
-        }
-
-        function copyText(elementId) {
-            const text = document.getElementById(elementId).innerText;
-            navigator.clipboard.writeText(text);
-            alert("Text copied to clipboard!");
-        }
